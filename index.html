@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TLE 6 Game Arena — Term 1, Week 2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap');
+
+:root{ --ink:#0B1220; --paper:#F6F3EC; }
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{font-family:'Inter',sans-serif; background:var(--ink); color:var(--paper); min-height:100vh; overflow-x:hidden;}
+button{font-family:inherit; cursor:pointer; border:none;}
+.screen{min-height:100vh; width:100%; display:none; flex-direction:column; align-items:center;}
+.screen.active{display:flex;}
+
+/* ============ HOME ============ */
+#home{
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(91,140,62,0.18), transparent 60%),
+    radial-gradient(ellipse 900px 500px at 88% 108%, rgba(108,92,231,0.18), transparent 60%),
+    var(--ink);
+  padding:56px 20px 80px;
+}
+.home-inner{max-width:1040px; width:100%;}
+.eyebrow{font-family:'Space Grotesk',sans-serif; letter-spacing:.28em; text-transform:uppercase; font-size:12px; color:#8FA0C0; text-align:center; margin-bottom:14px;}
+.home-title{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(34px,6vw,58px); text-align:center; line-height:1.05; letter-spacing:-0.02em;}
+.home-title span{color:#E8B84B;}
+.home-sub{text-align:center; color:#AEB9CC; max-width:580px; margin:16px auto 48px; font-size:16px; line-height:1.6;}
+.game-picker{display:grid; grid-template-columns:1fr 1fr; gap:26px;}
+@media(max-width:760px){.game-picker{grid-template-columns:1fr;}}
+
+.game-card{border-radius:22px; padding:30px 28px 28px; position:relative; overflow:hidden; cursor:pointer;
+  transition:transform .25s ease, box-shadow .25s ease; border:1px solid rgba(255,255,255,0.08); text-align:left;}
+.game-card:hover{transform:translateY(-6px);}
+.game-card:focus-visible{outline:3px solid #fff; outline-offset:3px;}
+.game-card.farm{background:linear-gradient(160deg,#3C4A22 0%, #2B3319 55%, #1D2312 100%); box-shadow:0 20px 50px -20px rgba(91,140,62,0.5);}
+.game-card.farm:hover{box-shadow:0 26px 60px -18px rgba(232,184,75,.4);}
+.game-card.patrol{background:linear-gradient(160deg,#241B3D 0%, #17122A 60%, #0F0C1C 100%); box-shadow:0 20px 50px -20px rgba(108,92,231,0.4);}
+.game-card.patrol:hover{box-shadow:0 26px 60px -18px rgba(108,92,231,.55);}
+
+.card-tag{display:inline-block; font-family:'Space Grotesk',sans-serif; font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+  padding:5px 12px; border-radius:999px; margin-bottom:18px;}
+.farm .card-tag{background:rgba(232,184,75,0.16); color:#E8B84B; border:1px solid rgba(232,184,75,.35);}
+.patrol .card-tag{background:rgba(108,92,231,0.18); color:#B7ABFF; border:1px solid rgba(108,92,231,.4);}
+.card-title{font-family:'Fredoka',sans-serif; font-size:29px; font-weight:600; margin-bottom:8px;}
+.patrol .card-title{font-family:'Space Grotesk',sans-serif; font-weight:700;}
+.card-desc{color:#C3CADA; font-size:14.5px; line-height:1.55; margin-bottom:22px;}
+.card-meta{display:flex; gap:16px; font-size:12.5px; color:#93A0BB; font-family:'Space Grotesk',sans-serif; flex-wrap:wrap;}
+.card-meta b{color:#EDEFF3;}
+
+/* ============ SETUP ============ */
+.setup-wrap{max-width:640px; width:100%; padding:60px 24px;}
+.back-link{background:none; color:#8FA0C0; font-size:13px; font-family:'Space Grotesk',sans-serif;
+  display:flex; align-items:center; gap:6px; margin-bottom:28px; letter-spacing:.05em;}
+.back-link:hover{color:#fff;}
+.setup-title{font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; margin-bottom:6px;}
+.setup-sub{color:#AEB9CC; font-size:14.5px; margin-bottom:32px;}
+.team-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:12px 16px;}
+.team-swatch{width:34px; height:34px; border-radius:10px; flex-shrink:0;}
+.team-row input{flex:1; background:transparent; border:none; color:#F6F3EC; font-size:16px; font-weight:600; outline:none;}
+.team-row input::placeholder{color:#5C6A82;}
+.remove-team{background:none; color:#5C6A82; font-size:20px; line-height:1; padding:4px 8px; border-radius:8px;}
+.remove-team:hover{color:#FF5C5C; background:rgba(255,92,92,0.1);}
+.setup-actions{display:flex; gap:12px; margin-top:8px; flex-wrap:wrap;}
+.btn-ghost{background:rgba(255,255,255,0.06); color:#EDEFF3; padding:11px 18px; border-radius:12px; font-size:13.5px; font-weight:600; border:1px solid rgba(255,255,255,0.1);}
+.btn-ghost:hover{background:rgba(255,255,255,0.1);}
+.btn-primary{margin-top:28px; width:100%; padding:16px; border-radius:14px; font-size:16px; font-weight:700;
+  font-family:'Space Grotesk',sans-serif; letter-spacing:.02em; color:#0B1220; transition:transform .15s ease;}
+.btn-primary:hover{transform:translateY(-2px);}
+.theme-farm .btn-primary{background:linear-gradient(135deg,#E8B84B,#C99A2E);}
+.theme-patrol .btn-primary{background:linear-gradient(135deg,#8F7CFF,#6C5CE7); color:#0B1220;}
+
+/* ============ SHARED GAME SHELL ============ */
+.game-shell{width:100%; min-height:100vh; padding:20px 20px 60px; position:relative; max-width:1120px; margin:0 auto;}
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px;}
+.topbar-left{display:flex; align-items:center; gap:12px;}
+.exit-btn{background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:#AEB9CC;
+  width:36px; height:36px; border-radius:10px; font-size:16px; display:flex; align-items:center; justify-content:center;}
+.exit-btn:hover{color:#fff;}
+.game-heading{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px;}
+.progress-pill{font-family:'Space Grotesk',sans-serif; font-size:12px; color:#8FA0C0; background:rgba(255,255,255,0.05);
+  padding:6px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.08);}
+
+.scoreboard{margin-bottom:26px; display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));}
+.team-card{position:relative; padding:16px 18px; border-radius:16px; border:2px solid transparent; background:rgba(255,255,255,0.04); transition:all .3s ease;}
+.team-card.active{border-color:var(--accent,#E8B84B); background:rgba(255,255,255,0.08); box-shadow:0 0 0 4px rgba(232,184,75,0.08);}
+.team-card .tname{font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; color:#AEB9CC; display:flex; align-items:center; gap:6px; margin-bottom:6px;}
+.turn-dot{width:7px; height:7px; border-radius:50%; background:var(--accent,#E8B84B); display:none;}
+.team-card.active .turn-dot{display:inline-block; animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+.team-card .tscore{font-family:'Fredoka',sans-serif; font-size:26px; font-weight:600;}
+.theme-patrol .team-card .tscore{font-family:'Space Grotesk',sans-serif; font-weight:700;}
+.score-btns{display:flex; gap:6px; margin-top:8px;}
+.score-btns button{width:22px; height:22px; border-radius:6px; background:rgba(255,255,255,0.08); color:#EDEFF3; font-size:12px;}
+.score-btns button:hover{background:rgba(255,255,255,0.16);}
+.farm-strip{display:grid; grid-template-columns:repeat(5,1fr); gap:3px; margin-top:10px;}
+.farm-plot{aspect-ratio:1/1; border-radius:5px; background:rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:center; font-size:11px;}
+.farm-plot.filled{background:rgba(232,184,75,0.18);}
+.rule-badges{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
+.rule-badge{width:26px; height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:13px; background:rgba(255,255,255,0.05); opacity:.3; transition:all .2s ease;}
+.rule-badge.lit{opacity:1; background:rgba(108,92,231,0.22); box-shadow:0 0 0 1px rgba(108,92,231,.4);}
+
+@media (prefers-reduced-motion: reduce){*{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}}
+
+/* ============ GAME A — FISH FARM BUILDER ============ */
+.round-tabs{display:flex; gap:10px; margin-bottom:22px; flex-wrap:wrap;}
+.round-tab{padding:10px 16px; border-radius:12px; font-size:13px; font-weight:600; font-family:'Space Grotesk',sans-serif;
+  background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:#AEB9CC; display:flex; align-items:center; gap:8px;}
+.round-tab.current{background:rgba(232,184,75,0.14); border-color:rgba(232,184,75,.4); color:#F3DA9F;}
+.round-tab .count{background:rgba(255,255,255,0.1); padding:1px 7px; border-radius:999px; font-size:11px;}
+.round-tab.current .count{background:rgba(232,184,75,0.3);}
+.round-tab.done{opacity:.45;}
+
+.pile-zone{
+  border-radius:26px; padding:50px 30px 44px; text-align:center; position:relative;
+  background:linear-gradient(170deg,#3B4A22 0%, #29331B 55%, #1B2211 100%);
+  border:1px solid rgba(232,184,75,.18); overflow:hidden;
+}
+.pile-zone::before{
+  content:''; position:absolute; inset:0; opacity:.5; pointer-events:none;
+  background-image: radial-gradient(circle at 12% 15%, rgba(255,255,255,.04) 0, transparent 90px),
+                     radial-gradient(circle at 85% 80%, rgba(255,255,255,.04) 0, transparent 110px);
+}
+.pile-label{font-family:'Space Grotesk',sans-serif; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:#C9DB9E; margin-bottom:22px; position:relative;}
+.card-stack{width:180px; height:230px; margin:0 auto; position:relative; cursor:pointer;}
+.card-stack:hover .card-face.top{transform:translateY(-6px) rotate(-1deg);}
+.stack-layer{position:absolute; inset:0; border-radius:16px; background:linear-gradient(160deg,#F6F0DE,#E9DDBB); border:2px solid rgba(0,0,0,.15);}
+.stack-layer.l3{transform:translate(6px,10px) rotate(3deg);}
+.stack-layer.l2{transform:translate(3px,5px) rotate(-2deg);}
+.card-face.top{
+  position:absolute; inset:0; border-radius:16px; background:linear-gradient(160deg,#FBF6E8,#EFE3C0);
+  border:2px solid rgba(0,0,0,.15); display:flex; flex-direction:column; align-items:center; justify-content:center;
+  transition:transform .2s ease; box-shadow:0 14px 30px -10px rgba(0,0,0,.4);
+}
+.card-face.top .cf-icon{font-size:46px; margin-bottom:10px;}
+.card-face.top .cf-text{font-family:'Fredoka',sans-serif; color:#3C4A22; font-weight:600; font-size:14px;}
+.pile-remaining{margin-top:18px; font-family:'Space Grotesk',sans-serif; font-size:13px; color:#C9DB9E; position:relative;}
+.pile-value{margin-top:6px; font-family:'Fredoka',sans-serif; font-size:15px; color:#E8B84B; position:relative;}
+
+.round-complete-note{font-family:'Fredoka',sans-serif; font-size:18px; color:#C9DB9E; padding:40px 0;}
+
+/* ============ GAME B — ETIQUETTE PATROL ============ */
+.phase-banner{display:flex; align-items:center; gap:10px; margin-bottom:20px; font-family:'Space Grotesk',sans-serif; font-size:13px; color:#B7ABFF;}
+.live-dot{width:8px; height:8px; border-radius:50%; background:#FF5C5C; animation:pulse 1.2s infinite;}
+.phase-line{flex:1; height:1px; background:linear-gradient(90deg, rgba(108,92,231,.4), transparent);}
+
+.scenario-card{
+  border-radius:26px; padding:44px 34px 38px; position:relative; overflow:hidden;
+  background:linear-gradient(170deg,#1E1836 0%, #150F26 60%, #0D0A18 100%);
+  border:1px solid rgba(108,92,231,.24);
+}
+.scenario-card::before{
+  content:''; position:absolute; inset:0; opacity:.5; pointer-events:none;
+  background-image: radial-gradient(circle at 85% 10%, rgba(108,92,231,.12) 0, transparent 45%);
+}
+.scenario-kicker{display:flex; align-items:center; gap:8px; font-family:'Space Grotesk',sans-serif; font-size:12px;
+  letter-spacing:.14em; text-transform:uppercase; color:#8F7CFF; margin-bottom:16px; position:relative;}
+.scenario-text{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:22px; line-height:1.45; margin-bottom:26px; position:relative; max-width:560px;}
+.pf-buttons{display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:440px; position:relative;}
+.pf-btn{padding:18px; border-radius:16px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px;
+  display:flex; align-items:center; justify-content:center; gap:8px; transition:all .15s ease;}
+.pf-btn.pass{background:rgba(61,220,151,0.12); border:1.5px solid rgba(61,220,151,.4); color:#B9F5DA;}
+.pf-btn.pass:hover:not(:disabled){background:rgba(61,220,151,0.2);}
+.pf-btn.fail{background:rgba(255,92,92,0.1); border:1.5px solid rgba(255,92,92,.4); color:#FFC2C2;}
+.pf-btn.fail:hover:not(:disabled){background:rgba(255,92,92,0.18);}
+.pf-btn:disabled{opacity:.4; cursor:default;}
+.pf-btn.chosen{outline:2px solid #fff;}
+
+.rule-picker{margin-top:24px; display:none; position:relative;}
+.rule-picker.show{display:block;}
+.rule-picker-label{font-size:13px; color:#B7ABFF; margin-bottom:10px; font-family:'Space Grotesk',sans-serif;}
+.rule-options{display:flex; gap:10px; flex-wrap:wrap;}
+.rule-opt{padding:10px 14px; border-radius:12px; font-size:13px; font-weight:600; background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.14); color:#EDEFF3; display:flex; align-items:center; gap:6px;}
+.rule-opt:hover:not(:disabled){background:rgba(255,255,255,.1);}
+.rule-opt:disabled{cursor:default;}
+.rule-opt.correct{background:rgba(61,220,151,0.18); border-color:#3DDC97; color:#B9F5DA;}
+.rule-opt.wrong{background:rgba(255,92,92,0.16); border-color:#FF5C5C; color:#FFC2C2;}
+.rule-opt.dim{opacity:.4;}
+
+.qf-card{
+  border-radius:22px; padding:34px 30px; position:relative;
+  background:linear-gradient(170deg,#1E1836,#120E22); border:1px solid rgba(255,176,32,.28);
+}
+.qf-kicker{font-family:'Space Grotesk',sans-serif; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#FFB020; margin-bottom:14px;}
+.qf-text{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:19px; margin-bottom:20px; line-height:1.4;}
+.qf-options{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+.qf-opt{text-align:left; padding:14px 16px; border-radius:12px; font-size:14px; font-weight:600; background:rgba(255,255,255,.05);
+  border:1.5px solid rgba(255,255,255,.12); color:#EDEFF3;}
+.qf-opt:hover:not(:disabled){background:rgba(255,255,255,.1);}
+.qf-opt.correct{background:rgba(61,220,151,0.18); border-color:#3DDC97; color:#B9F5DA;}
+.qf-opt.wrong{background:rgba(255,92,92,0.16); border-color:#FF5C5C; color:#FFC2C2;}
+.qf-opt.dim{opacity:.4;}
+
+.result-strip{display:none; margin-top:20px; padding:14px 16px; border-radius:14px; font-family:'Space Grotesk',sans-serif;
+  font-size:14px; line-height:1.5; align-items:center; gap:10px; position:relative;}
+.result-strip.show{display:flex;}
+.result-strip.win{background:rgba(61,220,151,0.1); border:1px solid rgba(61,220,151,.28); color:#B9F5DA;}
+.result-strip.lose{background:rgba(255,92,92,0.09); border:1px solid rgba(255,92,92,.25); color:#FFC2C2;}
+
+.continue-row{display:flex; justify-content:flex-end; margin-top:22px; position:relative;}
+.continue-btn2{padding:12px 24px; border-radius:12px; font-weight:700; font-size:14px; font-family:'Space Grotesk',sans-serif;
+  color:#0B1220; display:none; align-items:center; gap:6px;}
+.continue-btn2.show{display:inline-flex;}
+.theme-farm .continue-btn2{background:linear-gradient(135deg,#E8B84B,#C99A2E);}
+.theme-patrol .continue-btn2{background:linear-gradient(135deg,#8F7CFF,#6C5CE7);}
+
+.mini-timer{width:44px; height:44px; position:relative; margin-left:auto;}
+.mini-timer svg{transform:rotate(-90deg);}
+.mini-timer circle{fill:none; stroke-width:4;}
+.mini-timer .bg{stroke:rgba(255,255,255,.1);}
+.mini-timer .fg{stroke:#8F7CFF; stroke-linecap:round; transition:stroke-dashoffset 1s linear;}
+.mini-timer .fg.warn{stroke:#FF5C5C;}
+.mini-timer .num{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px;}
+
+/* Question card modal for Farm game (reused overlay) */
+.modal-overlay{position:fixed; inset:0; background:rgba(5,8,14,0.78); backdrop-filter:blur(6px);
+  display:none; align-items:center; justify-content:center; z-index:50; padding:20px;}
+.modal-overlay.active{display:flex;}
+.qmodal{width:100%; max-width:640px; border-radius:24px; padding:34px 30px 28px; position:relative; animation:modalIn .25s ease;}
+@keyframes modalIn{from{opacity:0; transform:translateY(14px) scale(.98);} to{opacity:1; transform:none;}}
+.theme-farm .qmodal{background:linear-gradient(165deg,#3B4A22,#232A15); border:1px solid rgba(232,184,75,.3);}
+.qmodal-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:14px;}
+.qmodal-badge{font-family:'Space Grotesk',sans-serif; font-size:12px; letter-spacing:.1em; text-transform:uppercase; padding:5px 12px; border-radius:999px;
+  background:rgba(232,184,75,.15); color:#E8B84B;}
+.timer-wrap{flex:1; height:6px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden;}
+.timer-bar{height:100%; width:100%; background:#E8B84B; transition:width 1s linear;}
+.timer-bar.warn{background:#FF5C5C;}
+.qmodal-close{background:none; color:#8FA0C0; font-size:20px; width:30px; height:30px; border-radius:8px;}
+.qmodal-close:hover{color:#fff; background:rgba(255,255,255,.08);}
+.qtext{font-family:'Fredoka',sans-serif; font-size:21px; font-weight:500; line-height:1.4; margin-bottom:22px; color:#F6F3EC;}
+.options{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px;}
+.options.tf{grid-template-columns:1fr 1fr;}
+.options.wide{grid-template-columns:1fr;}
+.opt-btn{text-align:left; padding:15px 16px; border-radius:14px; font-size:14.5px; font-weight:600;
+  background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.14); color:#F6F3EC; transition:all .15s ease; line-height:1.4;}
+.opt-btn:hover:not(:disabled){background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,.3);}
+.opt-btn:disabled{cursor:default;}
+.opt-btn.correct{background:rgba(61,220,151,0.18); border-color:#3DDC97; color:#B9F5DA;}
+.opt-btn.wrong{background:rgba(255,92,92,0.16); border-color:#FF5C5C; color:#FFC2C2;}
+.opt-btn.dim{opacity:.4;}
+
+/* ============ END ============ */
+#endscreen{padding:70px 24px; text-align:center;}
+.trophy{font-size:64px; margin-bottom:18px;}
+.end-title{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:34px; margin-bottom:10px;}
+.end-winner{font-size:20px; color:#E8B84B; margin-bottom:36px; font-family:'Fredoka',sans-serif;}
+.final-scores{display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-bottom:40px;}
+.final-card{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:20px 26px; min-width:140px;}
+.final-card .fname{font-size:13px; color:#AEB9CC; margin-bottom:6px; font-family:'Space Grotesk',sans-serif;}
+.final-card .fscore{font-size:30px; font-weight:700; font-family:'Fredoka',sans-serif;}
+.final-card.winner{border-color:#E8B84B; background:rgba(232,184,75,.08);}
+.end-actions{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section id="home" class="screen active">
+  <div class="home-inner">
+    <div class="eyebrow">TLE 6 · Term 1 · Week 2</div>
+    <h1 class="home-title">Pick your <span>arena</span></h1>
+    <p class="home-sub">Two brand-new team games for this week's lessons — build a fish farm from what you know about aquaculture, then go on patrol to catch netiquette slip-ups in a web conference.</p>
+
+    <div class="game-picker">
+      <div class="game-card farm" tabindex="0" role="button" onclick="goSetup('farm')" onkeydown="if(event.key==='Enter')goSetup('farm')">
+        <span class="card-tag">Agriculture · Days 1&ndash;2</span>
+        <div class="card-title">🐟🌾 Fish Farm Builder</div>
+        <p class="card-desc">Draw cards from the harvest pile to answer questions on fish raising's benefits and the agencies (DA, BFAR, DENR) and laws behind it. Every correct answer grows your team's farm plot by plot.</p>
+        <div class="card-meta"><span><b>19</b> cards</span><span><b>3</b> rounds</span><span>True/False · Sort · Match</span></div>
+      </div>
+
+      <div class="game-card patrol" tabindex="0" role="button" onclick="goSetup('patrol')" onkeydown="if(event.key==='Enter')goSetup('patrol')">
+        <span class="card-tag">ICT · Days 3&ndash;4</span>
+        <div class="card-title">🚦 Etiquette Patrol</div>
+        <p class="card-desc">You're moderating a live web conference. Judge each scenario as Pass or Fail, name the netiquette rule it breaks (or follows), then race through a quick-fire round before time's up.</p>
+        <div class="card-meta"><span><b>12</b> scenarios</span><span><b>5</b> quick-fire</span><span>Judgment + rapid MCQ</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SETUP ============ -->
+<section id="setup" class="screen">
+  <div class="setup-wrap">
+    <button class="back-link" onclick="goHome()">&larr; Back to arena select</button>
+    <h2 class="setup-title" id="setupTitle">Set up your teams</h2>
+    <p class="setup-sub" id="setupSub">Name each team (2–4 groups). Everyone will take turns.</p>
+    <div id="teamRows"></div>
+    <div class="setup-actions">
+      <button class="btn-ghost" onclick="addTeam()">+ Add team</button>
+      <button class="btn-ghost" onclick="resetTeamsDefault()">Reset to 2 teams</button>
+    </div>
+    <button class="btn-primary" onclick="startGame()">Start game →</button>
+  </div>
+</section>
+
+<!-- ============ GAME A: FARM BUILDER ============ -->
+<section id="gameFarm" class="screen">
+  <div class="game-shell">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="exit-btn" onclick="confirmExit()">&larr;</button>
+        <div class="game-heading">🐟🌾 Fish Farm Builder</div>
+      </div>
+      <div class="progress-pill" id="farmProgressPill">0 / 19 planted</div>
+    </div>
+    <div class="scoreboard" id="farmScoreboard"></div>
+    <div class="round-tabs" id="roundTabs"></div>
+    <div id="pileZoneWrap"></div>
+  </div>
+</section>
+
+<!-- ============ GAME B: ETIQUETTE PATROL ============ -->
+<section id="gamePatrol" class="screen">
+  <div class="game-shell">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="exit-btn" onclick="confirmExit()">&larr;</button>
+        <div class="game-heading">🚦 Etiquette Patrol</div>
+      </div>
+      <div class="progress-pill" id="patrolProgressPill">0 / 17 reviewed</div>
+    </div>
+    <div class="scoreboard" id="patrolScoreboard"></div>
+    <div class="phase-banner"><span class="live-dot"></span><span id="phaseLabel">Live Scenarios</span><span class="phase-line"></span></div>
+    <div id="patrolStage"></div>
+  </div>
+</section>
+
+<!-- ============ END ============ -->
+<section id="endscreen" class="screen">
+  <div class="trophy">🏆</div>
+  <div class="end-title">Game over!</div>
+  <div class="end-winner" id="endWinner"></div>
+  <div class="final-scores" id="finalScores"></div>
+  <div class="end-actions">
+    <button class="btn-ghost" onclick="rematch()">Rematch (same teams)</button>
+    <button class="btn-ghost" onclick="goHome()">Choose a different game</button>
+  </div>
+</section>
+
+<!-- ============ QUESTION MODAL (Farm game) ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="qmodal" id="qmodal">
+    <div class="qmodal-top">
+      <span class="qmodal-badge" id="qBadge">+50 pts</span>
+      <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+      <button class="qmodal-close" onclick="closeModalConfirm()">✕</button>
+    </div>
+    <div class="qtext" id="qText"></div>
+    <div class="options" id="qOptions"></div>
+    <div class="result-strip" id="resultBanner"><span id="resultIcon"></span><span id="resultText"></span></div>
+    <div class="continue-row"><button class="continue-btn2" id="continueBtn" onclick="closeModal()">Continue →</button></div>
+  </div>
+</div>
+
+<script>
+/* ===================== SHARED SETUP / TEAMS ===================== */
+const TEAM_COLORS = ["#E8B84B","#6C5CE7","#3DDC97","#FF5C5C","#4C8DFF","#F17EB8"];
+let pendingGame = null;
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goHome(){ showScreen('home'); }
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+function goSetup(gameKey){
+  pendingGame = gameKey;
+  const theme = gameKey === 'farm' ? 'theme-farm' : 'theme-patrol';
+  document.getElementById('setup').className = 'screen active ' + theme;
+  document.getElementById('setupTitle').textContent = gameKey === 'farm' ? "Set up your teams — Fish Farm Builder" : "Set up your teams — Etiquette Patrol";
+  document.getElementById('setupSub').textContent = "Name each team (2–4 groups), then jump in.";
+  resetTeamsDefault();
+  showScreen('setup');
+}
+function resetTeamsDefault(){
+  document.getElementById('teamRows').innerHTML = '';
+  addTeam('Team 1'); addTeam('Team 2');
+}
+function addTeam(defaultName){
+  const rows = document.getElementById('teamRows');
+  if(rows.children.length >= 6) return;
+  const idx = rows.children.length;
+  const color = TEAM_COLORS[idx % TEAM_COLORS.length];
+  const row = document.createElement('div');
+  row.className = 'team-row';
+  row.innerHTML = `<div class="team-swatch" style="background:${color}"></div>
+    <input type="text" maxlength="18" placeholder="Team ${idx+1} name" value="${defaultName ? defaultName : ''}">
+    <button class="remove-team" onclick="this.parentElement.remove()">×</button>`;
+  rows.appendChild(row);
+}
+
+function startGame(){
+  const rows = [...document.querySelectorAll('#teamRows .team-row')];
+  if(rows.length < 2){ alert('Add at least 2 teams to play.'); return; }
+  const teams = rows.map((r,i)=>({
+    name: r.querySelector('input').value.trim() || `Team ${i+1}`,
+    score: 0, color: TEAM_COLORS[i % TEAM_COLORS.length], farmCount:0, rulesLit:{}
+  }));
+  if(pendingGame === 'farm'){ Farm.init(teams); }
+  else { Patrol.init(teams); }
+}
+
+function confirmExit(){
+  if(confirm('Leave this game and return to the arena select? Current scores will be lost.')){ goHome(); }
+}
+
+/* ===================== END SCREEN (shared) ===================== */
+function endGame(theme, accent){
+  const teams = window.__activeTeams;
+  document.getElementById('endscreen').className = 'screen active ' + theme;
+  const sorted = [...teams].sort((a,b)=>b.score-a.score);
+  const top = sorted[0];
+  const tie = sorted.filter(t=>t.score===top.score).length > 1;
+  document.getElementById('endWinner').textContent = tie ? `It's a tie at ${top.score} points!` : `${top.name} wins with ${top.score} points! 🎉`;
+  document.getElementById('finalScores').innerHTML = sorted.map(t=>`
+    <div class="final-card ${t.score===top.score?'winner':''}">
+      <div class="fname">${escapeHtml(t.name)}</div><div class="fscore">${t.score}</div>
+    </div>`).join('');
+  showScreen('endscreen');
+}
+function rematch(){
+  if(window.__rematchFn) window.__rematchFn();
+}
+
+/* ===================================================================
+   GAME A — FISH FARM BUILDER
+=================================================================== */
+const Farm = (function(){
+  const rounds = [
+    {
+      key:'warmup', label:'Warm-Up', icon:'🌱', points:50, type:'boolean',
+      cards:[
+        {q:"Raising fish can be a source of livelihood.", answer:true},
+        {q:"Raising fish does not require planning, preparation, time and effort.", answer:false},
+        {q:"Fish farming may be done in both urban and rural areas.", answer:true},
+        {q:"Fish remains one of the biggest sources of omega-3 fatty acids, beneficial to the heart and brain.", answer:true},
+        {q:"Fishes are very difficult to handle and maintain.", answer:false}
+      ]
+    },
+    {
+      key:'sort', label:'Sort It!', icon:'🧺', points:100, type:'sort',
+      options:[{label:'🍽️ Food', icon:'🍽️'},{label:'💰 Income', icon:'💰'},{label:'👷 Employment', icon:'👷'}],
+      cards:[
+        {q:"Aquaculture is recognized as one of the most environmentally sustainable ways to produce food and protein.", answer:0},
+        {q:"Farmed seafood can lead to improved nutrition and food security for many communities.", answer:0},
+        {q:"Fish and seafood provide essential nutrients like protein, omega-3s, vitamins, and minerals.", answer:0},
+        {q:"Aquaculture gives job opportunities to so many people.", answer:2},
+        {q:"Aquaculture also drives employment in areas like seafood processing and feed and equipment manufacturing.", answer:2},
+        {q:"Based on current practice, one hectare of fishpond can generate about six job opportunities.", answer:2},
+        {q:"Fish farming empowers individuals and communities to generate income through direct sales of fish and value-added products.", answer:1},
+        {q:"Fish farming contributes significantly to foreign exchange earnings for many countries.", answer:1},
+        {q:"Small-scale fish farmers can supplement household income by selling excess fish.", answer:1}
+      ]
+    },
+    {
+      key:'agency', label:'Agency Match', icon:'🏛️', points:150, type:'mcq',
+      optionSet:["Department of Agriculture (DA)","Bureau of Fisheries and Aquatic Resources (BFAR)","Department of Environment and Natural Resources (DENR)","Organic Agriculture Act of 2010 (RA 10068)","RA 10654 (Good Aquaculture Practices)"],
+      cards:[
+        {q:"This agency is responsible for promoting agricultural development and improving the income of farmers, fishermen, and rural workers.", answer:0},
+        {q:"This agency manages, develops, and conserves the country's fisheries and aquatic resources, and issues Fishpond Lease Agreements (FLAs).", answer:1},
+        {q:"This department works with BFAR and LGUs to restore abandoned fishponds back to their original mangrove state.", answer:2},
+        {q:"This law promotes organic agriculture in the Philippines and created the National Organic Agricultural Board.", answer:3},
+        {q:"This law requires fishery operations to follow good aquaculture practices for long-term sustainable development.", answer:4}
+      ]
+    }
+  ];
+
+  let teams=[], active=0, curRoundIdx=0, drawn={}, totalCards=0, plantedCount=0, current=null, timerId=null, timeLeft=15, answered=false;
+
+  function init(t){
+    teams = t; active=0; curRoundIdx=0; plantedCount=0;
+    drawn = {}; rounds.forEach(r=>drawn[r.key]=0);
+    totalCards = rounds.reduce((n,r)=>n+r.cards.length,0);
+    window.__activeTeams = teams;
+    window.__rematchFn = ()=>{ init(teams.map(x=>({...x, score:0, farmCount:0}))); showScreen('gameFarm'); };
+    document.getElementById('gameFarm').className = 'screen active theme-farm';
+    renderAll();
+    showScreen('gameFarm');
+  }
+
+  function renderAll(){ renderScoreboard(); renderTabs(); renderPile(); }
+
+  function renderScoreboard(){
+    const sb = document.getElementById('farmScoreboard');
+    sb.innerHTML = teams.map((tm,i)=>{
+      const plots = Array.from({length:9}).map((_,pi)=>`<div class="farm-plot ${pi < tm.farmCount ? 'filled':''}">${pi<tm.farmCount?'🌾':''}</div>`).join('');
+      return `<div class="team-card ${i===active?'active':''}" style="--accent:${tm.color}">
+        <div class="tname"><span class="turn-dot"></span>${escapeHtml(tm.name)}</div>
+        <div class="tscore">${tm.score}</div>
+        <div class="score-btns"><button onclick="Farm.adjust(${i},-10)">−10</button><button onclick="Farm.adjust(${i},10)">+10</button></div>
+        <div class="farm-strip">${plots}</div>
+      </div>`;
+    }).join('');
+    document.getElementById('farmProgressPill').textContent = `${plantedCount} / ${totalCards} planted`;
+  }
+  function adjust(i,amt){ teams[i].score = Math.max(0, teams[i].score+amt); renderScoreboard(); }
+
+  function renderTabs(){
+    const wrap = document.getElementById('roundTabs');
+    wrap.innerHTML = rounds.map((r,i)=>{
+      const done = drawn[r.key] >= r.cards.length;
+      const cur = i === curRoundIdx;
+      return `<div class="round-tab ${cur?'current':''} ${done?'done':''}">${r.icon} ${r.label} <span class="count">${r.cards.length-drawn[r.key]} left</span></div>`;
+    }).join('');
+  }
+
+  function renderPile(){
+    const wrap = document.getElementById('pileZoneWrap');
+    const round = rounds[curRoundIdx];
+    if(!round){ wrap.innerHTML = `<div class="pile-zone"><div class="round-complete-note">🌾 All fields planted!</div></div>`; return; }
+    if(drawn[round.key] >= round.cards.length){
+      // advance to next round automatically
+      curRoundIdx++;
+      renderTabs();
+      if(curRoundIdx >= rounds.length){ setTimeout(()=>finish(),300); wrap.innerHTML = `<div class="pile-zone"><div class="round-complete-note">🌾 Harvest complete!</div></div>`; return; }
+      renderPile();
+      return;
+    }
+    wrap.innerHTML = `
+      <div class="pile-zone">
+        <div class="pile-label">${round.icon} ${round.label} — tap the top card</div>
+        <div class="card-stack" onclick="Farm.draw()">
+          <div class="stack-layer l3"></div>
+          <div class="stack-layer l2"></div>
+          <div class="card-face top"><div class="cf-icon">${round.icon}</div><div class="cf-text">${escapeHtml(teams[active].name)}'s turn</div></div>
+        </div>
+        <div class="pile-remaining">${round.cards.length - drawn[round.key]} cards left in this round</div>
+        <div class="pile-value">worth ${round.points} pts</div>
+      </div>`;
+  }
+
+  function draw(){
+    const round = rounds[curRoundIdx];
+    const idx = drawn[round.key];
+    const card = round.cards[idx];
+    current = {roundIdx:curRoundIdx, cardIdx:idx, round, card};
+    answered = false;
+
+    document.getElementById('modalOverlay').className = 'modal-overlay active theme-farm';
+    document.getElementById('qBadge').textContent = '+' + round.points + ' pts';
+    document.getElementById('qText').textContent = card.q;
+
+    const optsWrap = document.getElementById('qOptions');
+    optsWrap.innerHTML = '';
+    if(round.type === 'boolean'){
+      optsWrap.className = 'options tf';
+      ['True','False'].forEach((label,i)=>{
+        const btn = document.createElement('button');
+        btn.className='opt-btn'; btn.textContent=label;
+        btn.onclick = ()=>answer(i===0, card.answer, btn, optsWrap);
+        optsWrap.appendChild(btn);
+      });
+    } else if(round.type === 'sort'){
+      optsWrap.className = 'options wide';
+      round.options.forEach((opt,i)=>{
+        const btn = document.createElement('button');
+        btn.className='opt-btn'; btn.textContent=opt.label;
+        btn.onclick = ()=>answer(i, card.answer, btn, optsWrap);
+        optsWrap.appendChild(btn);
+      });
+    } else {
+      optsWrap.className = 'options wide';
+      round.optionSet.forEach((opt,i)=>{
+        const btn = document.createElement('button');
+        btn.className='opt-btn'; btn.textContent=opt;
+        btn.onclick = ()=>answer(i, card.answer, btn, optsWrap);
+        optsWrap.appendChild(btn);
+      });
+    }
+
+    document.getElementById('resultBanner').className = 'result-strip';
+    document.getElementById('continueBtn').className = 'continue-btn2';
+    startTimer();
+  }
+
+  function startTimer(){
+    clearInterval(timerId); timeLeft=15;
+    const bar = document.getElementById('timerBar');
+    bar.style.transition='none'; bar.style.width='100%'; bar.className='timer-bar';
+    requestAnimationFrame(()=>{ bar.style.transition='width 1s linear'; });
+    timerId = setInterval(()=>{
+      timeLeft--;
+      bar.style.width = Math.max(0,(timeLeft/15)*100)+'%';
+      if(timeLeft<=5) bar.classList.add('warn');
+      if(timeLeft<=0){ clearInterval(timerId); if(!answered) timeUp(); }
+    },1000);
+  }
+  function timeUp(){
+    if(answered) return; answered=true;
+    document.querySelectorAll('#qOptions .opt-btn').forEach(b=>b.disabled=true);
+    showResult(false, "Time's up! No harvest this round.");
+  }
+  function answer(chosenIdx, correctVal, btnEl, wrap){
+    if(answered) return; answered=true; clearInterval(timerId);
+    const isCorrect = chosenIdx === correctVal;
+    [...wrap.children].forEach((b,i)=>{
+      b.disabled=true;
+      if(i===correctVal) b.classList.add('correct');
+      else if(b===btnEl) b.classList.add('wrong');
+      else b.classList.add('dim');
+    });
+    const team = teams[active];
+    if(isCorrect){
+      team.score += current.round.points;
+      team.farmCount = Math.min(9, team.farmCount+1);
+      showResult(true, `Correct! ${escapeHtml(team.name)} earns ${current.round.points} points and grows the farm.`);
+    } else {
+      showResult(false, `Not quite. ${escapeHtml(team.name)} earns 0 points this round.`);
+    }
+    renderScoreboard();
+  }
+  function showResult(win, text){
+    const banner = document.getElementById('resultBanner');
+    banner.className = 'result-strip show ' + (win?'win':'lose');
+    document.getElementById('resultIcon').textContent = win ? '✅' : '❌';
+    document.getElementById('resultText').textContent = text;
+    document.getElementById('continueBtn').className = 'continue-btn2 show';
+  }
+  function closeModalConfirm(){
+    if(!answered){
+      if(!confirm('This card is still active — close without an answer? No points will be awarded.')) return;
+      clearInterval(timerId);
+    }
+    closeModal();
+  }
+  function closeModal(){
+    document.getElementById('modalOverlay').className = 'modal-overlay';
+    clearInterval(timerId);
+    const round = current.round;
+    drawn[round.key]++;
+    plantedCount++;
+    active = (active+1) % teams.length;
+    renderScoreboard(); renderTabs(); renderPile();
+  }
+  function finish(){ endGame('theme-farm','#E8B84B'); }
+
+  return {init, draw, adjust, closeModal, closeModalConfirm};
+})();
+function closeModalConfirm(){ Farm.closeModalConfirm ? Farm.closeModalConfirm() : Patrol.closeModalConfirm(); }
+window.Farm = Farm;
+
+/* ===================================================================
+   GAME B — ETIQUETTE PATROL
+=================================================================== */
+const Patrol = (function(){
+  const RULES = [
+    {key:'prepared', label:'Be Prepared', icon:'🎒'},
+    {key:'respect', label:'Respectful Communication', icon:'🙏'},
+    {key:'mic', label:'Microphone Manners', icon:'🎙️'},
+    {key:'visual', label:'Visual Attention', icon:'👀'},
+    {key:'digital', label:'Digital Citizenship', icon:'🌐'}
+  ];
+  const scenarios = [
+    {text:"A participant is typing “HELLO EVERYONE I AM HERE!!!!!” in the chat box.", verdict:'fail', rule:'respect'},
+    {text:"A student logs in five minutes early with mic muted, camera on, and sits in a quiet room.", verdict:'pass', rule:'prepared'},
+    {text:"Someone forgets to mute their mic while eating chips loudly during the teacher's explanation.", verdict:'fail', rule:'mic'},
+    {text:"A participant raises their hand icon before speaking instead of interrupting.", verdict:'pass', rule:'respect'},
+    {text:"A student joins the video call still wearing pajamas while lying in bed.", verdict:'fail', rule:'visual'},
+    {text:"Before speaking, a participant unmutes only when it's their turn, then mutes again.", verdict:'pass', rule:'mic'},
+    {text:"A participant shares an unkind meme about a classmate in the group chat during the meeting.", verdict:'fail', rule:'digital'},
+    {text:"A learner tests their internet connection and camera five minutes before the meeting starts.", verdict:'pass', rule:'prepared'},
+    {text:"Someone keeps scrolling on their phone and looking away from the camera while the teacher is talking.", verdict:'fail', rule:'visual'},
+    {text:"A student opens the meeting with “Good morning po!” and closes with “Thank you, take care!”", verdict:'pass', rule:'respect'},
+    {text:"A participant's microphone produces loud screeching feedback because it's too close to the speaker.", verdict:'fail', rule:'mic'},
+    {text:"A learner reminds classmates not to share private information or screenshots without permission.", verdict:'pass', rule:'digital'}
+  ];
+  const quickfire = [
+    {q:"The term “netiquette” combines which two words?", options:["Network and internet","Internet and etiquette","Net and communication","Technology and behavior"], answer:1},
+    {q:"What does typing in ALL CAPS usually signal in a web conference chat?", options:["Being polite","Asking a question","Shouting or yelling","Being friendly"], answer:2},
+    {q:"What should you do with your microphone when you're not speaking?", options:["Keep it unmuted","Mute it","Turn off your device","Remove it"], answer:1},
+    {q:"What is digital citizenship?", options:["Playing games online","Posting anything on social media","Watching videos online","Using technology responsibly and ethically"], answer:3},
+    {q:"Why is being prepared before a web conference important?", options:["To impress the teacher","To minimize disruptions and participate actively","To avoid attending","To use social media"], answer:1}
+  ];
+
+  let teams=[], active=0, phase='scenario', si=0, qi=0, current=null, timerId=null, timeLeft=15, totalSec=15, answered=false, verdictLocked=false;
+  const totalItems = scenarios.length + quickfire.length;
+
+  function init(t){
+    teams = t.map(tm=>({...tm, rulesLit:{}}));
+    active=0; phase='scenario'; si=0; qi=0;
+    window.__activeTeams = teams;
+    window.__rematchFn = ()=>{ init(teams.map(x=>({...x, score:0, rulesLit:{}}))); showScreen('gamePatrol'); };
+    document.getElementById('gamePatrol').className = 'screen active theme-patrol';
+    renderScoreboard();
+    renderStage();
+    showScreen('gamePatrol');
+  }
+
+  function renderScoreboard(){
+    const sb = document.getElementById('patrolScoreboard');
+    sb.innerHTML = teams.map((tm,i)=>{
+      const badges = RULES.map(r=>`<div class="rule-badge ${tm.rulesLit[r.key]?'lit':''}" title="${r.label}">${r.icon}</div>`).join('');
+      return `<div class="team-card ${i===active?'active':''}" style="--accent:${tm.color}">
+        <div class="tname"><span class="turn-dot"></span>${escapeHtml(tm.name)}</div>
+        <div class="tscore">${tm.score}</div>
+        <div class="score-btns"><button onclick="Patrol.adjust(${i},-10)">−10</button><button onclick="Patrol.adjust(${i},10)">+10</button></div>
+        <div class="rule-badges">${badges}</div>
+      </div>`;
+    }).join('');
+    const reviewed = si + qi;
+    document.getElementById('patrolProgressPill').textContent = `${reviewed} / ${totalItems} reviewed`;
+  }
+  function adjust(i,amt){ teams[i].score = Math.max(0, teams[i].score+amt); renderScoreboard(); }
+
+  function renderStage(){
+    const stage = document.getElementById('patrolStage');
+    const label = document.getElementById('phaseLabel');
+    if(phase === 'scenario'){
+      if(si >= scenarios.length){ phase='quickfire'; renderStage(); return; }
+      label.textContent = 'Live Scenarios';
+      const sc = scenarios[si];
+      current = {type:'scenario', data:sc};
+      answered=false; verdictLocked=false;
+      stage.innerHTML = `
+        <div class="scenario-card">
+          <div class="scenario-kicker"><span>👥 ${escapeHtml(teams[active].name)} is on call</span></div>
+          <div class="scenario-text">${escapeHtml(sc.text)}</div>
+          <div class="pf-buttons">
+            <button class="pf-btn pass" id="passBtn" onclick="Patrol.judge('pass')">✅ Pass</button>
+            <button class="pf-btn fail" id="failBtn" onclick="Patrol.judge('fail')">🚩 Fail</button>
+          </div>
+          <div class="rule-picker" id="rulePicker">
+            <div class="rule-picker-label">Which golden rule does this relate to?</div>
+            <div class="rule-options" id="ruleOptions"></div>
+          </div>
+          <div class="result-strip" id="resultBanner"></div>
+          <div class="continue-row"><button class="continue-btn2" id="continueBtn" onclick="Patrol.nextScenario()">Continue →</button></div>
+        </div>`;
+    } else {
+      if(qi >= quickfire.length){ setTimeout(finish,300); stage.innerHTML = `<div class="qf-card"><div class="qf-text">🚦 Patrol complete!</div></div>`; return; }
+      label.textContent = 'Quick Fire';
+      const qf = quickfire[qi];
+      current = {type:'quickfire', data:qf};
+      answered=false;
+      stage.innerHTML = `
+        <div class="qf-card">
+          <div class="qf-kicker">⚡ Quick Fire — ${escapeHtml(teams[active].name)}</div>
+          <div class="qf-text">${escapeHtml(qf.q)}</div>
+          <div class="qf-options" id="qfOptions"></div>
+          <div class="result-strip" id="resultBanner"></div>
+          <div class="continue-row"><button class="continue-btn2" id="continueBtn" onclick="Patrol.nextQuickfire()">Continue →</button></div>
+        </div>`;
+      const opts = document.getElementById('qfOptions');
+      qf.options.forEach((opt,i)=>{
+        const btn = document.createElement('button');
+        btn.className='qf-opt'; btn.textContent=opt;
+        btn.onclick = ()=>Patrol.answerQF(i, btn, opts);
+        opts.appendChild(btn);
+      });
+      startQFTimer();
+    }
+  }
+
+  function judge(choice){
+    if(verdictLocked) return; verdictLocked = true;
+    const sc = current.data;
+    const correct = choice === sc.verdict;
+    document.getElementById('passBtn').disabled = true;
+    document.getElementById('failBtn').disabled = true;
+    document.getElementById(choice==='pass'?'passBtn':'failBtn').classList.add('chosen');
+    const team = teams[active];
+    const banner = document.getElementById('resultBanner');
+
+    if(correct){
+      team.score += 10;
+      banner.className = 'result-strip show win';
+      banner.innerHTML = `<span>✅</span><span>Correct call! ${escapeHtml(team.name)} earns 10 points. Now pick the rule.</span>`;
+      showRulePicker();
+    } else {
+      team.score += 0;
+      banner.className = 'result-strip show lose';
+      banner.innerHTML = `<span>❌</span><span>That was actually a ${sc.verdict.toUpperCase()}. No points this round.</span>`;
+      document.getElementById('continueBtn').className = 'continue-btn2 show';
+    }
+    renderScoreboard();
+  }
+
+  function showRulePicker(){
+    const picker = document.getElementById('rulePicker');
+    picker.className = 'rule-picker show';
+    const wrap = document.getElementById('ruleOptions');
+    wrap.innerHTML = '';
+    const shuffled = [...RULES];
+    shuffled.forEach(r=>{
+      const btn = document.createElement('button');
+      btn.className='rule-opt';
+      btn.innerHTML = `${r.icon} ${r.label}`;
+      btn.onclick = ()=>chooseRule(r.key, btn, wrap);
+      wrap.appendChild(btn);
+    });
+  }
+  function chooseRule(chosenKey, btnEl, wrap){
+    const sc = current.data;
+    [...wrap.children].forEach(b=>b.disabled=true);
+    const correctBtn = [...wrap.children].find(b=>b.textContent.includes(RULES.find(r=>r.key===sc.rule).label));
+    if(chosenKey === sc.rule){
+      btnEl.classList.add('correct');
+      teams[active].score += 15;
+      teams[active].rulesLit[sc.rule] = true;
+      const banner = document.getElementById('resultBanner');
+      banner.innerHTML = `<span>🌟</span><span>Exactly — ${escapeHtml(RULES.find(r=>r.key===sc.rule).label)}. +15 bonus points!</span>`;
+    } else {
+      btnEl.classList.add('wrong');
+      if(correctBtn) correctBtn.classList.add('correct');
+      [...wrap.children].forEach(b=>{ if(b!==btnEl && b!==correctBtn) b.classList.add('dim'); });
+    }
+    renderScoreboard();
+    document.getElementById('continueBtn').className = 'continue-btn2 show';
+  }
+
+  function nextScenario(){
+    si++; active=(active+1)%teams.length; renderScoreboard(); renderStage();
+  }
+
+  function startQFTimer(){
+    clearInterval(timerId); timeLeft=10;
+    // simple text countdown via kicker not essential; reuse result banner area minimal
+  }
+  function answerQF(chosenIdx, btnEl, wrap){
+    if(answered) return; answered=true;
+    const qf = current.data;
+    const isCorrect = chosenIdx === qf.answer;
+    [...wrap.children].forEach((b,i)=>{
+      b.disabled=true;
+      if(i===qf.answer) b.classList.add('correct');
+      else if(b===btnEl) b.classList.add('wrong');
+      else b.classList.add('dim');
+    });
+    const team = teams[active];
+    const banner = document.getElementById('resultBanner');
+    if(isCorrect){
+      team.score += 20;
+      banner.className='result-strip show win';
+      banner.innerHTML = `<span>⚡</span><span>Correct! ${escapeHtml(team.name)} earns 20 points.</span>`;
+    } else {
+      banner.className='result-strip show lose';
+      banner.innerHTML = `<span>❌</span><span>Not quite — 0 points this round.</span>`;
+    }
+    document.getElementById('continueBtn').className = 'continue-btn2 show';
+    renderScoreboard();
+  }
+  function nextQuickfire(){
+    qi++; active=(active+1)%teams.length; renderScoreboard(); renderStage();
+  }
+
+  function closeModalConfirm(){ /* not used in patrol, no overlay modal */ }
+  function finish(){ endGame('theme-patrol','#6C5CE7'); }
+
+  return {init, adjust, judge, nextScenario, answerQF, nextQuickfire, closeModalConfirm};
+})();
+window.Patrol = Patrol;
+</script>
+</body>
+</html>
